@@ -1,0 +1,44 @@
+# AGENTS.md
+
+## Stack
+Next.js 14 App Router + TypeScript, Tailwind CSS, MongoDB via Mongoose, custom JWT-cookie auth.
+No test runner, no CI, no formatter, and no ESLint installed.
+
+## Commands
+- `npm install`
+- `npm run dev` — http://localhost:3000
+- `npm run build` / `npm start`
+- `npx tsc --noEmit` — the only real static check
+- Do NOT rely on `npm run lint`: the script exists but ESLint is neither a dependency nor configured, so `next lint` drops into its interactive setup prompt. A lint failure here is not a code signal.
+
+## Setup
+- Copy `.env.example` → `.env.local` (gitignored; already present locally). `MONGODB_URI` and `JWT_SECRET` are required; Cloudinary vars only for uploads.
+- `src/lib/mongodb.ts` throws at module import if `MONGODB_URI` is unset, so the app and every API route fail before handling a request.
+- No migration/seed command: default challenges and achievements are inserted lazily by their `GET` handlers when the collection is empty.
+- If `next dev` hangs at `Starting...` with no `Ready` line, stop it, delete `.next`, and start again — a stale dev cache blocks startup. The repo lives in OneDrive with Files On-Demand, so the first compile after a cache wipe is slow (tens of seconds); wait for `Ready` before hitting the server, or it can 500 on a missing `.next/server/middleware-manifest.json`.
+
+## Layout
+- Route groups: `src/app/(public)` marketing, `(auth)` login/register, `(dashboard)` the app. APIs live at `src/app/api/<resource>/route.ts` with `[id]` subroutes.
+- Every page is a `"use client"` component that fetches `/api/*` in effects. Only `src/app/layout.tsx` and route handlers are server code — a DB-querying server component would be a new pattern with no existing example.
+- `src/models/*` = Mongoose schemas; `src/types/index.ts` = client-facing DTOs (string ids/dates). Keep both in sync when changing a shape.
+- Shared helpers: `src/lib/auth.ts`, `src/lib/mongodb.ts`, `src/lib/utils.ts` (`cn`). UI kit in `src/components/ui`.
+
+## Auth
+- Custom JWT in httpOnly cookie `dailyvibe_session` (30 days) — no NextAuth, no `middleware.ts`.
+- There is no global route protection: `(dashboard)/layout.tsx` renders for guests and `/api/analytics/dashboard` returns guest data without a session. Each handler must call `getSessionFromRequest(req)` itself.
+- Reuse `COOKIE_NAME`, `hashPassword`, `comparePassword`, `signToken` from `src/lib/auth.ts`; don't re-implement hashing or cookie setup.
+
+## Data conventions
+- Models must keep the `mongoose.models.X || mongoose.model(...)` cache pattern, or dev HMR throws `OverwriteModelError`.
+- Day buckets are UTC `YYYY-MM-DD` strings via `new Date().toISOString().split("T")[0]`, stored as `dateString`. Follow this; don't switch to local time.
+- Points are awarded in handlers via `$inc` (task +10, habit +15, journal +20, mood +10, challenge = its `points`). Un-completing a habit does not refund points, and streaks are incremented/decremented on toggle rather than recomputed from dates.
+- `weeklyActivity` in `/api/analytics/dashboard` is synthetic (today's counts repeated/clamped); there is no per-day history to query.
+
+## UI
+- Use Tailwind tokens, not raw hex: `olive-*`, `cream-*`, `content-*` from `tailwind.config.ts`; glass helpers (`glass-panel`, `glass-panel-subtle`, `bg-ambient-orb-*`) live in `globals.css`. Merge classes with `cn()`.
+- Icons are `lucide-react` (seed data stores them as `iconName` strings). Charts: `recharts`. Toasts: `useToast()` from `src/components/ui/Toast`.
+- `next/image` remote hosts are whitelisted in `next.config.mjs` (Cloudinary, Unsplash) — add any new domain there first.
+
+## Known gaps
+- `(auth)/forgot-password` POSTs to `/api/auth/reset-password`, which does not exist.
+- `tsconfig` sets `strict: false` and `any` is common; typecheck won't catch null/undefined bugs.

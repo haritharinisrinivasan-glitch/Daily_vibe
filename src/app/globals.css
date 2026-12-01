@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-olive-deep: #34452E;
+  --color-olive-default: #65764B;
+  --color-olive-sage: #9BA887;
+  --color-cream-warm: #E8E7D8;
+  --color-cream-ivory: #F7F5ED;
+  --color-content-dark: #262B23;
+  --color-content-muted: #777B70;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  padding: 0;
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--color-cream-ivory);
+  color: var(--color-content-dark);
+  min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F5ED;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5BF;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9BA887;
+}
+
+/* Glassmorphism utility classes */
+.glass-panel {
+  background: rgba(247, 245, 237, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(232, 231, 216, 0.8);
+}
+
+.glass-panel-subtle {
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(232, 231, 216, 0.6);
+}
+
+.glass-dropdown {
+  background: rgba(247, 245, 237, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(155, 168, 135, 0.3);
+}
+
+/* Organic decorative blur shapes */
+.bg-ambient-orb-1 {
+  position: absolute;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(155, 168, 135, 0.22) 0%, rgba(247, 245, 237, 0) 70%);
+  filter: blur(60px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bg-ambient-orb-2 {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(101, 118, 75, 0.15) 0%, rgba(247, 245, 237, 0) 70%);
+  filter: blur(50px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}

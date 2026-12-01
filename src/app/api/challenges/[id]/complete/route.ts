@@ -1,0 +1,59 @@
+import { NextRequest, NextResponse } from "next/server";
+import { connectToDatabase } from "@/lib/mongodb";
+import { Challenge } from "@/models/Challenge";
+import { ChallengeCompletion } from "@/models/ChallengeCompletion";
+import { User } from "@/models/User";
+import { getSessionFromRequest } from "@/lib/auth";
+
+export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+  try {
+    const session = getSessionFromRequest(req);
+    if (!session) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const { id } = params;
+    const todayStr = new Date().toISOString().split("T")[0];
+
+    await connectToDatabase();
+
+    const challenge = await Challenge.findById(id);
+    if (!challenge) {
+      return NextResponse.json({ error: "Challenge not found" }, { status: 404 });
+    }
+
+    const existing = await ChallengeCompletion.findOne({
+      challengeId: id,
+      userId: session.userId,
+      dateString: todayStr,
+    });
+
+    if (existing) {
+      return NextResponse.json(
+        { error: "Challenge already completed today" },
+        { status: 409 }
+      );
+    }
+
+    await ChallengeCompletion.create({
+      challengeId: id,
+      userId: session.userId,
+      dateString: todayStr,
+      pointsEarned: challenge.points,
+    });
+
+    const user = await User.findByIdAndUpdate(
+      session.userId,
+      { $inc: { points: challenge.points } },
+      { new: true }
+    );
+
+    return NextResponse.json({
+      message: "Challenge completed",
+      pointsEarned: challenge.points,
+      totalPoints: user?.points || 0,
+    });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
