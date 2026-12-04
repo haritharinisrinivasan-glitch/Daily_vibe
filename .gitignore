@@ -36,3 +36,9 @@ next-env.d.ts
 
 # logs & build artifacts
 *.log
+
+# local scratch / one-off debug scripts (may contain credentials)
+__*.mjs
+__*.cjs
+smtp-check.cjs
+
