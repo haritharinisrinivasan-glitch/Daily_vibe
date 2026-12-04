@@ -2,14 +2,15 @@
 
 ## Stack
 Next.js 14 App Router + TypeScript, Tailwind CSS, MongoDB via Mongoose, custom JWT-cookie auth.
-No test runner, no CI, no formatter, and no ESLint installed.
+No test runner, no formatter, and no ESLint installed.
 
 ## Commands
 - `npm install`
 - `npm run dev` — http://localhost:3000
 - `npm run build` / `npm start`
-- `npx tsc --noEmit` — the only real static check
-- Do NOT rely on `npm run lint`: the script exists but ESLint is neither a dependency nor configured, so `next lint` drops into its interactive setup prompt. A lint failure here is not a code signal.
+- `npm run typecheck` — `tsc --noEmit`, the only real static check
+- There is deliberately **no lint script**: ESLint is not a dependency and not configured, so `next lint` would drop into its interactive setup prompt. Don't add the script back without adding `eslint` + `eslint-config-next` first.
+- CI (`.github/workflows/ci.yml`) runs typecheck + build on every PR and push to `main`. Note `npm install` can fail locally with `EPERM` under OneDrive when npm tries to prune `node_modules/fsevents` or `@next/swc-*`; delete the offending folder and retry.
 
 ## Setup
 - Copy `.env.example` → `.env.local` (gitignored; already present locally). `MONGODB_URI` and `JWT_SECRET` are required; Cloudinary vars only for uploads.
@@ -40,5 +41,6 @@ No test runner, no CI, no formatter, and no ESLint installed.
 - `next/image` remote hosts are whitelisted in `next.config.mjs` (Cloudinary, Unsplash) — add any new domain there first.
 
 ## Known gaps
-- `(auth)/forgot-password` POSTs to `/api/auth/reset-password`, which does not exist.
 - `tsconfig` sets `strict: false` and `any` is common; typecheck won't catch null/undefined bugs.
+- No rate limiting on `/api/auth/login` or `/api/auth/forgot-password`.
+- No automated tests.
