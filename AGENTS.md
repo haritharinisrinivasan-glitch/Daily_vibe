@@ -28,6 +28,8 @@ No test runner, no formatter, and no ESLint installed.
 - Custom JWT in httpOnly cookie `dailyvibe_session` (30 days) — no NextAuth, no `middleware.ts`.
 - There is no global route protection: `(dashboard)/layout.tsx` renders for guests and `/api/analytics/dashboard` returns guest data without a session. Each handler must call `getSessionFromRequest(req)` itself.
 - Reuse `COOKIE_NAME`, `hashPassword`, `comparePassword`, `signToken` from `src/lib/auth.ts`; don't re-implement hashing or cookie setup.
+- Password changes go through `/api/auth/change-password` (verifies the current password and clears any outstanding reset token).
+- Account deletion is `DELETE /api/profile`; it wipes every owned collection and clears the session cookie. Add new user-owned models to that handler or they will be orphaned.
 
 ## Data conventions
 - Models must keep the `mongoose.models.X || mongoose.model(...)` cache pattern, or dev HMR throws `OverwriteModelError`.
@@ -48,5 +50,5 @@ No test runner, no formatter, and no ESLint installed.
 
 ## Known gaps
 - `tsconfig` sets `strict: false` and `any` is common; typecheck won't catch null/undefined bugs.
-- No rate limiting on `/api/auth/login` or `/api/auth/forgot-password`.
+- Auth rate limiting (`src/lib/rateLimit.ts`) is in-memory, so on Vercel it is per-instance and resets on cold start. Use a shared store before relying on it.
 - No automated tests.

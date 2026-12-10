@@ -29,7 +29,10 @@ Daily Vibe is a full-stack Next.js application built around a simple idea: produ
 **Accounts**
 - Email + password registration with a live password-strength meter.
 - JWT sessions in an `httpOnly` cookie (30 days).
+- Change password from settings (verified against the current one).
 - Full password-reset flow: emailed single-use link, SHA-256-hashed token in the database, 30-minute expiry.
+- Working notification preferences, persisted to your profile.
+- Self-serve account deletion that removes every owned record.
 - Signed Cloudinary uploads for images.
 
 **Staying consistent**
@@ -169,8 +172,9 @@ Post-deploy smoke test: register → log in → create a task and habit → togg
 
 ## Roadmap
 
-- [ ] Rate-limit `/api/auth/login` and `/api/auth/forgot-password`
-- [ ] Feed the weekly chart from real per-day history (`/api/analytics/heatmap`) instead of the synthetic summary
+- [x] Rate-limit `/api/auth/login` and `/api/auth/forgot-password`
+- [x] Feed the weekly chart from real per-day history
+- [ ] Move rate limiting to a shared store (in-memory counters are per-instance on Vercel)
 - [ ] Enable `strict` in `tsconfig` and remove the `any` usage
 - [ ] Add ESLint + a test runner (Vitest) covering auth and the points-award rules
 - [ ] Weekly recap email (SMTP is already wired up)
