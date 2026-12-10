@@ -32,7 +32,10 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     }
 
     const { id } = params;
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
 
     await connectToDatabase();
     const existing = await Task.findOne({ _id: id, userId: session.userId });
@@ -42,7 +45,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     const updates = pickTaskUpdates(body);
 
-    // Award points the first time this task is completed — never again, so
+    // Award points the first time this task is completed â€” never again, so
     // toggling pending -> completed -> pending cannot farm points.
     const isCompleting = updates.status === "completed" && !existing.pointsAwarded;
     if (isCompleting) {

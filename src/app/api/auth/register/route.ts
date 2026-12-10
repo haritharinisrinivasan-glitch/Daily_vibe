@@ -18,7 +18,10 @@ const RegisterSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body) {
+      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    }
     const parsed = RegisterSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -30,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     const { name, email, password, confirmPassword } = parsed.data;
 
-    // The client checks this too — re-check so the API can't be bypassed.
+    // The client checks this too â€” re-check so the API can't be bypassed.
     if (typeof confirmPassword === "string" && confirmPassword !== password) {
       return NextResponse.json(
         { error: "Passwords do not match" },
