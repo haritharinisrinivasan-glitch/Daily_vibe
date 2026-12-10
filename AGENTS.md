@@ -32,8 +32,14 @@ No test runner, no formatter, and no ESLint installed.
 ## Data conventions
 - Models must keep the `mongoose.models.X || mongoose.model(...)` cache pattern, or dev HMR throws `OverwriteModelError`.
 - Day buckets are UTC `YYYY-MM-DD` strings via `new Date().toISOString().split("T")[0]`, stored as `dateString`. Follow this; don't switch to local time.
-- Points are awarded in handlers via `$inc` (task +10, habit +15, journal +20, mood +10, challenge = its `points`). Un-completing a habit does not refund points, and streaks are incremented/decremented on toggle rather than recomputed from dates.
-- `weeklyActivity` in `/api/analytics/dashboard` is synthetic (today's counts repeated/clamped); there is no per-day history to query.
+- Points are awarded in handlers via `$inc` (task +10, habit +15, journal +20, mood +10, challenge = its `points`) and must only ever be paid **once per unit of work**:
+  - tasks use the `pointsAwarded` flag on the Task doc, so re-toggling pending↔completed cannot farm points;
+  - habits use the `HabitPointAward` marker collection, because the `HabitCompletion` row is deleted on un-tick;
+  - mood only awards when the day's entry is first created.
+  Un-completing never refunds points.
+- Habit streaks are **derived** from `HabitCompletion` history (`computeStreak` in the toggle route), not incremented blindly. A streak survives only if the habit was completed today or yesterday.
+- Client payloads are whitelisted field-by-field before `$set` (see `tasks/[id]` and `journal/[id]`). Never `$set` a raw request body — it lets a client rewrite `userId`.
+- `weeklyActivity` in `/api/analytics/dashboard` is still synthetic (today's counts repeated/clamped). Real per-day history now exists via `GET /api/analytics/heatmap`, so prefer it for anything date-accurate.
 
 ## UI
 - Use Tailwind tokens, not raw hex: `olive-*`, `cream-*`, `content-*` from `tailwind.config.ts`; glass helpers (`glass-panel`, `glass-panel-subtle`, `bg-ambient-orb-*`) live in `globals.css`. Merge classes with `cn()`.

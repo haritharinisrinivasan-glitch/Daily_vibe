@@ -32,6 +32,12 @@ Daily Vibe is a full-stack Next.js application built around a simple idea: produ
 - Full password-reset flow: emailed single-use link, SHA-256-hashed token in the database, 30-minute expiry.
 - Signed Cloudinary uploads for images.
 
+**Staying consistent**
+- **One-tap mood check-in** on the dashboard — the fastest possible daily action.
+- **Consistency heatmap** — a 13-week grid of real per-day activity, so broken chains are visible.
+- **Streak nudge** — flags the habits still open before midnight.
+- **Celebrations** — completions fire a light confetti burst instead of saving silently.
+
 ---
 
 ## Tech stack
@@ -164,11 +170,11 @@ Post-deploy smoke test: register → log in → create a task and habit → togg
 ## Roadmap
 
 - [ ] Rate-limit `/api/auth/login` and `/api/auth/forgot-password`
-- [ ] Persist real per-day history so analytics stop approximating the week
-- [ ] Derive points and streaks from completion history instead of `$inc` counters
+- [ ] Feed the weekly chart from real per-day history (`/api/analytics/heatmap`) instead of the synthetic summary
 - [ ] Enable `strict` in `tsconfig` and remove the `any` usage
-- [ ] Add ESLint + a test runner (Vitest) covering auth and points logic
-- [ ] Mobile/PWA polish
+- [ ] Add ESLint + a test runner (Vitest) covering auth and the points-award rules
+- [ ] Weekly recap email (SMTP is already wired up)
+- [ ] Cosmetics shop so points lead somewhere
 
 ---
 
