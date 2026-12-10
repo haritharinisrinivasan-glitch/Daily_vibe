@@ -4,9 +4,22 @@ import { ToastProvider } from "@/components/ui/Toast";
 
 export const metadata: Metadata = {
   title: "Daily Vibe | Mindful Productivity & Lifestyle Hub",
-  description: "Cultivate mindful productivity, track your habits and mood, conquer daily challenges, and elevate your personal journey with Daily Vibe.",
+  description:
+    "Tasks, habits, mood and journaling in one calm place. Build a more consistent day in about five minutes.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
+  manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "Daily Vibe",
+    description: "Tasks, habits, mood and journaling in one calm place.",
+    siteName: "Daily Vibe",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Daily Vibe",
+    description: "Tasks, habits, mood and journaling in one calm place.",
   },
 };
 

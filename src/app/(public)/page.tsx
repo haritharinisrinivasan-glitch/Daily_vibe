@@ -10,88 +10,68 @@ import {
   Smile,
   Flame,
   BookOpen,
-  Calendar,
   BarChart3,
-  Award,
+  Compass,
   Shield,
   Clock,
-  Compass,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
 
 export default function LandingPage() {
+  // Three cards, not six. Most visitors read the first row and scroll.
   const features = [
     {
-      title: "Mindful Task Execution",
-      description:
-        "Structure tasks by urgency and priority without cognitive overload. Filter, track due dates, and feel accomplished.",
+      title: "Plan your day",
+      description: "Capture tasks, set priorities, and clear the list one tick at a time.",
       icon: CheckCircle2,
       accent: "bg-olive-sage/20 text-olive-deep",
     },
     {
-      title: "Holistic Mood Log",
-      description:
-        "Understand your emotional state through daily check-ins, mindful reflections, and emotional trend analytics.",
-      icon: Smile,
+      title: "Build the streak",
+      description: "Tick a habit daily and watch the chain grow. Miss a day and it resets.",
+      icon: Flame,
       accent: "bg-amber-100 text-amber-800",
     },
     {
-      title: "Habit Streak Engine",
-      description:
-        "Form lifelong beneficial patterns with daily tracking, visual streak rings, and timezone-aware consistency metrics.",
-      icon: Flame,
+      title: "See your patterns",
+      description: "Mood, habits and progress on one screen, so trends are obvious.",
+      icon: BarChart3,
       accent: "bg-emerald-100 text-emerald-800",
-    },
-    {
-      title: "Private Visual Journal",
-      description:
-        "Record deep thoughts, daily gratitude, and memories with secure Cloudinary image attachments and custom tags.",
-      icon: BookOpen,
-      accent: "bg-cream-warm text-content-dark",
-    },
-    {
-      title: "Curated Daily Challenges",
-      description:
-        "Step beyond your comfort zone with micro-challenges in wellness, learning, productivity, and mindfulness.",
-      icon: Compass,
-      accent: "bg-olive/20 text-olive-deep",
-    },
-    {
-      title: "Progress & Milestone Rewards",
-      description:
-        "Witness your evolution through Recharts visualization, earn achievement badges, and celebrate personal milestones.",
-      icon: Award,
-      accent: "bg-amber-100 text-amber-900",
     },
   ];
 
   const benefits = [
     {
-      title: "Calm Olive Aesthetics",
-      description:
-        "Designed to soothe sensory fatigue with glassmorphic cards, natural earth tones, and distraction-free typography.",
-      icon: Sparkles,
-    },
-    {
-      title: "Bank-Grade Privacy",
-      description:
-        "Zero tracking or ad networks. Your journal, mood entries, and lifestyle habits remain strictly your private sanctuary.",
+      title: "Private by default",
+      description: "No ads, no tracking. Your journal stays yours.",
       icon: Shield,
     },
     {
-      title: "Consistent Daily Cadence",
-      description:
-        "A cohesive morning and evening routine that turns scattered goals into a steady, enjoyable lifestyle vibe.",
+      title: "Calm by design",
+      description: "Soft earth tones built for low-friction daily use.",
+      icon: Sparkles,
+    },
+    {
+      title: "Five minutes a day",
+      description: "One check-in, a few ticks, done.",
       icon: Clock,
     },
   ];
 
+  const pillars = [
+    { label: "Tasks", icon: CheckCircle2 },
+    { label: "Habits", icon: Flame },
+    { label: "Mood", icon: Smile },
+    { label: "Journal", icon: BookOpen },
+    { label: "Challenges", icon: Compass },
+  ];
+
   return (
-    <div className="space-y-24 pb-20">
-      {/* Hero Section */}
-      <section className="pt-20 sm:pt-28 pb-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center flex flex-col items-center">
+    <div className="space-y-20 pb-20">
+      {/* Hero */}
+      <section className="pt-20 sm:pt-24 pb-8 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto text-center flex flex-col items-center">
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -99,7 +79,7 @@ export default function LandingPage() {
           className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream-warm border border-olive-sage/40 text-olive-deep text-xs font-semibold shadow-subtle mb-6"
         >
           <Sparkles className="w-3.5 h-3.5 text-olive" />
-          <span>Mindful Daily Productivity &amp; Lifestyle Hub</span>
+          <span>Mindful productivity, made simple</span>
         </motion.div>
 
         <motion.h1
@@ -108,9 +88,9 @@ export default function LandingPage() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="text-4xl sm:text-6xl font-extrabold tracking-tight text-content-dark leading-[1.15]"
         >
-          Elevate Your Daily Cadence,{" "}
+          Build a calmer,{" "}
           <span className="text-olive underline decoration-olive-sage/40 decoration-wavy">
-            Cultivate Your Vibe.
+            more consistent day.
           </span>
         </motion.h1>
 
@@ -118,81 +98,97 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="mt-6 text-base sm:text-lg text-content-muted max-w-2xl leading-relaxed"
+          className="mt-5 text-base sm:text-lg text-content-muted max-w-xl leading-relaxed"
         >
-          Daily Vibe blends task management, habit mastery, mood tracking, personal journaling, and daily micro-challenges into a calming, olive-toned sanctuary.
+          Tasks, habits, mood and journaling in one quiet place.
         </motion.p>
 
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.3 }}
-          className="mt-8 flex flex-col sm:flex-row gap-4 w-full sm:w-auto"
+          className="mt-8 flex flex-col sm:flex-row gap-3 w-full sm:w-auto"
         >
           <Link href="/register">
             <Button size="lg" className="w-full sm:w-auto gap-2 text-sm shadow-md">
-              Start Your Journey <ArrowRight className="w-4 h-4" />
+              Start free <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
           <Link href="/login">
             <Button variant="outline" size="lg" className="w-full sm:w-auto text-sm">
-              Sign In to Your Space
+              Sign in
             </Button>
           </Link>
         </motion.div>
 
-        {/* Interactive Dashboard Preview Mockup */}
+        {/* Pillars strip — replaces the paragraph that listed these in prose */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+          className="mt-10 flex flex-wrap items-center justify-center gap-2"
+        >
+          {pillars.map(({ label, icon: Icon }) => (
+            <span
+              key={label}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-soft border border-cream-warm text-xs font-medium text-content-muted"
+            >
+              <Icon className="w-3.5 h-3.5 text-olive" />
+              {label}
+            </span>
+          ))}
+        </motion.div>
+
+        {/* Preview — generic sample, no personal data */}
         <motion.div
           initial={{ opacity: 0, scale: 0.96, y: 30 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
+          transition={{ duration: 0.7, delay: 0.5 }}
           className="mt-14 w-full rounded-3xl p-3 sm:p-5 glass-panel border border-cream-warm shadow-glass-lg relative overflow-hidden"
         >
           <div className="rounded-2xl bg-cream-soft border border-cream-warm/70 p-6 sm:p-8 text-left shadow-sm">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-cream-warm pb-6">
               <div>
                 <span className="text-xs font-bold text-olive uppercase tracking-wider">
-                  Live Preview
+                  Today
                 </span>
                 <h3 className="text-xl sm:text-2xl font-bold text-content-dark">
-                  Good morning, Harit
+                  Your daily overview
                 </h3>
                 <p className="text-xs text-content-muted">
-                  Saturday, Today • 12 Day Streak
+                  A sample of what your dashboard looks like.
                 </p>
               </div>
               <div className="flex gap-2">
-                <Badge variant="sage">4/5 Tasks Done</Badge>
-                <Badge variant="amber">Mood: Calm &amp; Focused</Badge>
+                <Badge variant="sage">3 of 5 tasks</Badge>
+                <Badge variant="amber">Mood logged</Badge>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
               <div className="p-4 rounded-xl bg-white/80 border border-cream-warm">
                 <span className="text-[11px] font-semibold text-content-muted uppercase">
-                  Habit Consistency
+                  Habit streak
                 </span>
-                <p className="text-xl font-bold text-content-dark mt-1">85%</p>
-                <p className="text-xs text-olive font-medium mt-0.5">
-                  12 days active streak
+                <p className="text-xl font-bold text-content-dark mt-1 flex items-center gap-1.5">
+                  <Flame className="w-4 h-4 text-amber-600" /> 7 days
                 </p>
+                <p className="text-xs text-olive font-medium mt-0.5">Keep the chain going</p>
               </div>
 
               <div className="p-4 rounded-xl bg-white/80 border border-cream-warm">
                 <span className="text-[11px] font-semibold text-content-muted uppercase">
-                  Today&apos;s Challenge
+                  Daily challenge
                 </span>
-                <p className="text-sm font-bold text-content-dark mt-1 truncate">
-                  Digital Detox Walk
+                <p className="text-sm font-bold text-content-dark mt-1 truncate flex items-center gap-1.5">
+                  <Compass className="w-3.5 h-3.5 text-olive" /> Digital sunset walk
                 </p>
-                <p className="text-xs text-amber-700 font-medium mt-0.5">
-                  +25 points ready
-                </p>
+                <p className="text-xs text-amber-700 font-medium mt-0.5">+25 points</p>
               </div>
 
               <div className="p-4 rounded-xl bg-white/80 border border-cream-warm">
                 <span className="text-[11px] font-semibold text-content-muted uppercase">
-                  Mindset Quote
+                  Mindset
                 </span>
                 <p className="text-xs italic text-content-dark mt-1 font-serif">
                   &ldquo;Simplicity is the soul of peace.&rdquo;
@@ -203,59 +199,36 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      {/* Features Grid */}
-      <section id="features" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-14">
+      {/* Features */}
+      <section id="features" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-xl mx-auto mb-10">
           <Badge variant="sage" className="mb-2">
             Features
           </Badge>
-          <h2 className="text-3xl font-extrabold text-content-dark">
-            Everything You Need For A Balanced Day
-          </h2>
-          <p className="text-sm text-content-muted mt-2">
-            No clutter. No endless settings. Just clean, mindful tools that harmonize your life.
-          </p>
+          <h2 className="text-3xl font-extrabold text-content-dark">Three things, done well</h2>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {features.map((f, i) => {
             const Icon = f.icon;
             return (
-              <Card
-                key={i}
-                variant="glass"
-                hoverEffect
-                className="flex flex-col justify-between"
-              >
-                <div>
-                  <div
-                    className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${f.accent}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-base font-bold text-content-dark">{f.title}</h3>
-                  <p className="text-xs text-content-muted mt-2 leading-relaxed">
-                    {f.description}
-                  </p>
+              <Card key={i} variant="glass" hoverEffect className="flex flex-col">
+                <div
+                  className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-4 ${f.accent}`}
+                >
+                  <Icon className="w-5 h-5" />
                 </div>
+                <h3 className="text-base font-bold text-content-dark">{f.title}</h3>
+                <p className="text-sm text-content-muted mt-2 leading-relaxed">{f.description}</p>
               </Card>
             );
           })}
         </div>
       </section>
 
-      {/* Benefits Section */}
-      <section id="benefits" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl p-8 sm:p-12 glass-panel border border-cream-warm shadow-glass">
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <span className="text-xs font-bold uppercase tracking-wider text-olive">
-              The Daily Vibe Advantage
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold text-content-dark mt-1">
-              Mindfulness Meets High Agency
-            </h2>
-          </div>
-
+      {/* Benefits */}
+      <section id="benefits" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl p-8 sm:p-10 glass-panel border border-cream-warm shadow-glass">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {benefits.map((b, idx) => {
               const Icon = b.icon;
@@ -265,9 +238,7 @@ export default function LandingPage() {
                     <Icon className="w-6 h-6 text-cream-warm" />
                   </div>
                   <h4 className="text-base font-bold text-content-dark">{b.title}</h4>
-                  <p className="text-xs text-content-muted mt-2 leading-relaxed">
-                    {b.description}
-                  </p>
+                  <p className="text-sm text-content-muted mt-1.5">{b.description}</p>
                 </div>
               );
             })}
@@ -275,23 +246,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Call to Action CTA */}
+      {/* CTA */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="rounded-3xl p-10 sm:p-14 bg-gradient-to-r from-olive-deep to-olive text-cream-ivory shadow-glass-lg relative overflow-hidden">
+        <div className="rounded-3xl p-10 sm:p-12 bg-gradient-to-r from-olive-deep to-olive text-cream-ivory shadow-glass-lg relative overflow-hidden">
           <div className="relative z-10 flex flex-col items-center">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Ready to find your daily rhythm?
+              Ready when you are.
             </h2>
-            <p className="text-sm sm:text-base text-cream-warm/90 mt-3 max-w-lg">
-              Join Daily Vibe today. Start prioritizing what truly brings clarity and joy to your life.
+            <p className="text-sm sm:text-base text-cream-warm/90 mt-3 max-w-md">
+              Free to start. About five minutes a day.
             </p>
-            <Link href="/register" className="mt-8">
+            <Link href="/register" className="mt-7">
               <Button
                 variant="secondary"
                 size="lg"
                 className="font-bold text-olive-deep gap-2 shadow-md hover:bg-white"
               >
-                Create Your Account Free <ArrowRight className="w-4 h-4" />
+                Create your account <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
           </div>

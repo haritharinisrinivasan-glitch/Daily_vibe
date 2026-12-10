@@ -1,0 +1,17 @@
+{
+  "name": "Daily Vibe",
+  "short_name": "Daily Vibe",
+  "description": "Tasks, habits, mood and journaling in one calm place.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#F7F5ED",
+  "theme_color": "#34452E",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
