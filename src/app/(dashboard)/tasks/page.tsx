@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { celebrate } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import { ITask, Priority, TaskStatus } from "@/types";
 
@@ -243,7 +244,10 @@ export default function TasksPage() {
         }),
       });
       if (!res.ok) throw new Error("Failed to update status");
-      if (newStatus === "completed") success("Nice work", "One task off your plate.");
+      if (newStatus === "completed") {
+        celebrate("small");
+        success("Nice work", "One task off your plate.");
+      }
     } catch (err) {
       error("Error", "Could not update the task. Reverting.");
       fetchTasks();

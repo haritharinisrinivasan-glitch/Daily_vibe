@@ -17,6 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import { celebrate } from "@/lib/celebrate";
 import { IChallenge, ChallengeCategory } from "@/types";
 
 const categoryIcons: Record<ChallengeCategory, any> = {
@@ -70,6 +71,7 @@ export default function ChallengesPage() {
         )
       );
 
+      celebrate("medium");
       success(
         "Challenge Completed! 🎉",
         `Earned +${challenge.points} points! Total points: ${data.totalPoints}`

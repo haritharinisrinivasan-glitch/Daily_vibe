@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CheckSquare,
@@ -11,6 +11,7 @@ import {
   Plus,
   Calendar,
   Sparkles,
+  Target,
 } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
@@ -20,27 +21,47 @@ import { MetricCard } from "@/components/dashboard/MetricCard";
 import { StreakProgressRing } from "@/components/dashboard/StreakProgressRing";
 import { QuickActions } from "@/components/dashboard/QuickActions";
 import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
+import { MoodCheckIn } from "@/components/dashboard/MoodCheckIn";
+import { ConsistencyHeatmap } from "@/components/dashboard/ConsistencyHeatmap";
 import { IDashboardData, ITask, IHabit } from "@/types";
+
+function greetingForHour(hour: number) {
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
 
 export default function DashboardPage() {
   const [data, setData] = useState<IDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  // Computed after mount so the server and client render identically.
+  const [greeting, setGreeting] = useState("");
+  const [todayLabel, setTodayLabel] = useState("");
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      const res = await fetch("/api/analytics/dashboard");
+      if (res.ok) {
+        const json = await res.json();
+        setData(json);
+      }
+    } catch (err) {
+      console.error("Failed to load dashboard data", err);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function loadDashboard() {
-      try {
-        const res = await fetch("/api/analytics/dashboard");
-        if (res.ok) {
-          const json = await res.json();
-          setData(json);
-        }
-      } catch (err) {
-        console.error("Failed to load dashboard data", err);
-      } finally {
-        setLoading(false);
-      }
-    }
     loadDashboard();
+  }, [loadDashboard]);
+
+  useEffect(() => {
+    const now = new Date();
+    setGreeting(greetingForHour(now.getHours()));
+    setTodayLabel(
+      now.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })
+    );
   }, []);
 
   const totalTasks = data?.tasksSummary?.total || 0;
@@ -51,12 +72,58 @@ export default function DashboardPage() {
   const completedHabits = data?.habitsSummary?.completedToday || 0;
   const habitPercent = data?.habitsSummary?.completionPercentage || 0;
 
+  const firstName = (data?.user?.name || "").trim().split(" ")[0];
+  const habitsLeft = Math.max(0, totalHabits - completedHabits);
+  const streakCount = data?.user?.streakCount || 0;
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
+      {/* Greeting */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-content-dark">
+            {greeting || "Hello"}
+            {firstName ? `, ${firstName}` : ""}
+          </h1>
+          <p className="text-sm text-content-muted mt-0.5">
+            {todayLabel || "Let's set the tone for today."}
+          </p>
+        </div>
+
+        {streakCount > 0 && (
+          <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 border border-amber-200 px-3.5 py-1.5 text-sm font-semibold text-amber-800">
+            <Flame className="w-4 h-4" />
+            {streakCount} day streak
+          </div>
+        )}
+      </div>
+
+      {/* Nudge: the single strongest reason to come back is an unfinished streak */}
+      {totalHabits > 0 && habitsLeft > 0 && (
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <Target className="w-4 h-4 text-amber-700 shrink-0" />
+            <p className="text-sm text-amber-900">
+              <span className="font-semibold">
+                {habitsLeft} habit{habitsLeft === 1 ? "" : "s"}
+              </span>{" "}
+              left today — finish before midnight to keep your streak.
+            </p>
+          </div>
+          <Link
+            href="/habits"
+            className="shrink-0 text-xs font-bold text-amber-800 hover:underline"
+          >
+            Do it now
+          </Link>
+        </div>
+      )}
+
       {/* Top Welcome & Quote Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 flex flex-col justify-between">
+        <div className="lg:col-span-2 flex flex-col gap-4">
           <DailyQuote quote={data?.quote} />
+          <MoodCheckIn todayMood={data?.todayMood} onLogged={loadDashboard} />
         </div>
 
         {/* Daily Completion Progress Ring */}
@@ -251,6 +318,9 @@ export default function DashboardPage() {
           <WeeklyActivityChart data={data?.weeklyActivity} />
         </div>
       </div>
+
+      {/* Consistency grid — the "don't break the chain" view */}
+      <ConsistencyHeatmap />
     </div>
   );
 }

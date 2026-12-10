@@ -21,6 +21,7 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { celebrate } from "@/lib/celebrate";
 import { IHabit, HabitFrequency } from "@/types";
 
 const suggestedHabits = [
@@ -162,6 +163,7 @@ export default function HabitsPage() {
       );
 
       if (data.isCompleted) {
+        celebrate("small");
         success("Habit Logged! (+15 pts)", `Great job! Current streak: ${data.streak} days`);
       } else {
         success("Habit Reset", "Habit check-in removed for today.");
