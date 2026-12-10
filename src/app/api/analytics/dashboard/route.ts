@@ -40,17 +40,47 @@ export async function GET(req: NextRequest) {
     }));
     const completedTodayCount = enrichedHabits.filter((h: any) => h.isCompletedToday).length;
 
-    // Past 7 days activity
-    const weeklyActivity = [];
+    // Past 7 days activity — real per-day counts, not today's numbers repeated.
+    const weeklyActivity: { day: string; tasksCompleted: number; habitsCompleted: number }[] = [];
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    const windowStart = new Date();
+    windowStart.setUTCHours(0, 0, 0, 0);
+    windowStart.setUTCDate(windowStart.getUTCDate() - 6);
+    const windowStartDay = windowStart.toISOString().split("T")[0];
+
+    const [weekHabitCompletions, weekCompletedTasks] = userId
+      ? await Promise.all([
+          HabitCompletion.find({ userId, dateString: { $gte: windowStartDay } })
+            .select("dateString")
+            .lean(),
+          Task.find({ userId, status: "completed", completedAt: { $gte: windowStart } })
+            .select("completedAt")
+            .lean(),
+        ])
+      : [[], []];
+
+    const habitsByDay = new Map<string, number>();
+    weekHabitCompletions.forEach((c: any) => {
+      habitsByDay.set(c.dateString, (habitsByDay.get(c.dateString) || 0) + 1);
+    });
+
+    const tasksByDay = new Map<string, number>();
+    weekCompletedTasks.forEach((t: any) => {
+      if (!t.completedAt) return;
+      const key = new Date(t.completedAt).toISOString().split("T")[0];
+      tasksByDay.set(key, (tasksByDay.get(key) || 0) + 1);
+    });
+
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
-      d.setDate(d.getDate() - i);
-      const dayName = days[d.getDay()];
+      d.setUTCHours(0, 0, 0, 0);
+      d.setUTCDate(d.getUTCDate() - i);
+      const key = d.toISOString().split("T")[0];
       weeklyActivity.push({
-        day: dayName,
-        tasksCompleted: Math.min(completedTasks, 5),
-        habitsCompleted: Math.min(completedTodayCount, 4),
+        day: days[d.getUTCDay()],
+        tasksCompleted: tasksByDay.get(key) || 0,
+        habitsCompleted: habitsByDay.get(key) || 0,
       });
     }
 
