@@ -37,11 +37,15 @@ No test runner, no formatter, and no ESLint installed.
 - Points are awarded in handlers via `$inc` (task +10, habit +15, journal +20, mood +10, challenge = its `points`) and must only ever be paid **once per unit of work**:
   - tasks use the `pointsAwarded` flag on the Task doc, so re-toggling pending↔completed cannot farm points;
   - habits use the `HabitPointAward` marker collection, because the `HabitCompletion` row is deleted on un-tick;
-  - mood only awards when the day's entry is first created.
+  - mood only awards when the day's entry is first created;
+  - achievements rely on the unique `{userId, achievementId}` index on `UserAchievement`: the unlock row is inserted first and points are credited only if that insert won.
   Un-completing never refunds points.
-- Habit streaks are **derived** from `HabitCompletion` history (`computeStreak` in the toggle route), not incremented blindly. A streak survives only if the habit was completed today or yesterday.
-- Client payloads are whitelisted field-by-field before `$set` (see `tasks/[id]` and `journal/[id]`). Never `$set` a raw request body — it lets a client rewrite `userId`.
-- `weeklyActivity` in `/api/analytics/dashboard` is still synthetic (today's counts repeated/clamped). Real per-day history now exists via `GET /api/analytics/heatmap`, so prefer it for anything date-accurate.
+- `unlockAchievements(userId)` (`src/lib/achievements.ts`) must run after any action that can satisfy a threshold, and its result goes back to the client as `unlockedAchievements` so the UI can celebrate. Adding an achievement means adding it to `src/lib/achievementDefaults.ts` and giving it a category that `achievementProgress` computes.
+- Habit streaks are **derived** from `HabitCompletion` history (`computeStreak` in the toggle route), not incremented blindly. A streak survives only if the habit was completed today or yesterday. Future dates are rejected.
+- Client payloads are whitelisted field-by-field before `$set` (see `tasks/[id]`, `journal/[id]`, `habits/[id]`). Never `$set` a raw request body — it lets a client rewrite `userId`.
+- Handlers report bad input with `toApiError(err, fallback)` from `src/lib/apiError.ts`. It maps Mongoose `CastError`/`ValidationError` to `400` and duplicate keys to `409`, so a typo'd enum or a malformed id never surfaces as a `500`.
+- `passwordHash` is `select: false`; any query that needs it must ask with `.select("+passwordHash")` (see the login and change-password routes). Don't return raw user documents without checking this.
+- `weeklyActivity` in `/api/analytics/dashboard` is real per-day history now, aggregated from `HabitCompletion` and `Task.completedAt`; `/api/analytics/heatmap` exposes the same idea over a configurable window.
 
 ## UI
 - Use Tailwind tokens, not raw hex: `olive-*`, `cream-*`, `content-*` from `tailwind.config.ts`; glass helpers (`glass-panel`, `glass-panel-subtle`, `bg-ambient-orb-*`) live in `globals.css`. Merge classes with `cn()`.

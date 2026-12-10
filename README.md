@@ -22,7 +22,7 @@ Daily Vibe is a full-stack Next.js application built around a simple idea: produ
 - **Challenges** — a seeded library of micro-challenges, each worth its own point value.
 
 **Progress & insight**
-- **Points & achievements** — points accrue across every activity; achievements unlock automatically at defined thresholds, with live progress toward the next one.
+- **Points & achievements** — points accrue across every activity; achievements unlock automatically at defined thresholds (and pay a bonus), with live progress toward the next one.
 - **Analytics** — completion rates, streak health, a weekly activity chart, and a consistency strip.
 - **Calendar** — a month view of your activity.
 
@@ -174,6 +174,8 @@ Post-deploy smoke test: register → log in → create a task and habit → togg
 
 - [x] Rate-limit `/api/auth/login` and `/api/auth/forgot-password`
 - [x] Feed the weekly chart from real per-day history
+- [x] Unlock achievements and pay their reward points
+- [x] Working password change, persisted preferences, self-serve account deletion
 - [ ] Move rate limiting to a shared store (in-memory counters are per-instance on Vercel)
 - [ ] Enable `strict` in `tsconfig` and remove the `any` usage
 - [ ] Add ESLint + a test runner (Vitest) covering auth and the points-award rules
