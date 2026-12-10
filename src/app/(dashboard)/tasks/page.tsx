@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, announceAchievements } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import { ITask, Priority, TaskStatus } from "@/types";
 
@@ -82,7 +82,7 @@ function formatDue(dateStr: string) {
 }
 
 export default function TasksPage() {
-  const { success, error } = useToast();
+  const { success, error, toast } = useToast();
   const [tasks, setTasks] = useState<ITask[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -248,6 +248,10 @@ export default function TasksPage() {
         celebrate("small");
         success("Nice work", "One task off your plate.");
       }
+
+      // The API reports anything it just unlocked so it can be celebrated here.
+      const json = await res.json().catch(() => null);
+      announceAchievements(json?.unlockedAchievements, toast);
     } catch (err) {
       error("Error", "Could not update the task. Reverting.");
       fetchTasks();

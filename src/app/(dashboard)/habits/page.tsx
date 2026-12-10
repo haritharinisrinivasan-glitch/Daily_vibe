@@ -21,7 +21,7 @@ import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, announceAchievements } from "@/lib/celebrate";
 import { IHabit, HabitFrequency } from "@/types";
 
 const suggestedHabits = [
@@ -34,7 +34,7 @@ const suggestedHabits = [
 const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function HabitsPage() {
-  const { success, error } = useToast();
+  const { success, error, toast } = useToast();
   const [habits, setHabits] = useState<IHabit[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -168,6 +168,8 @@ export default function HabitsPage() {
       } else {
         success("Habit Reset", "Habit check-in removed for today.");
       }
+
+      announceAchievements(data.unlockedAchievements, toast);
     } catch (err: any) {
       error("Error", "Could not toggle habit.");
     }

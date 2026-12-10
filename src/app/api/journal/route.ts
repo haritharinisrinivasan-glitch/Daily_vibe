@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Journal } from "@/models/Journal";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
+import { unlockAchievements } from "@/lib/achievements";
 
 export async function GET(req: NextRequest) {
   try {
@@ -48,8 +50,15 @@ export async function POST(req: NextRequest) {
     // Reward points for writing a journal
     await User.findByIdAndUpdate(session.userId, { $inc: { points: 20 } });
 
-    return NextResponse.json({ message: "Journal entry created", entry }, { status: 201 });
+    const unlockedAchievements = await unlockAchievements(session.userId);
+
+    return NextResponse.json(
+      { message: "Journal entry created", entry, pointsAwarded: 20, unlockedAchievements },
+      { status: 201 }
+    );
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[journal] create failed:", err);
+    const failure = toApiError(err, "Could not save your entry.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Task } from "@/models/Task";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
+import { unlockAchievements } from "@/lib/achievements";
 
 /** Fields a client is allowed to change. Everything else (userId, pointsAwarded, timestamps) is server-owned. */
 function pickTaskUpdates(body: Record<string, any>) {
@@ -45,7 +47,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     const updates = pickTaskUpdates(body);
 
-    // Award points the first time this task is completed â€” never again, so
+    // Award points the first time this task is completed — never again, so
     // toggling pending -> completed -> pending cannot farm points.
     const isCompleting = updates.status === "completed" && !existing.pointsAwarded;
     if (isCompleting) {
@@ -58,14 +60,18 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
       await User.findByIdAndUpdate(session.userId, { $inc: { points: 10 } });
     }
 
+    const unlockedAchievements = await unlockAchievements(session.userId);
+
     return NextResponse.json({
       message: "Task updated",
       task: updated,
       pointsAwarded: isCompleting ? 10 : 0,
+      unlockedAchievements,
     });
   } catch (err: any) {
     console.error("[tasks] update failed:", err);
-    return NextResponse.json({ error: "Could not update the task." }, { status: 500 });
+    const failure = toApiError(err, "Could not update the task.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }
 
@@ -87,6 +93,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ message: "Task deleted" });
   } catch (err: any) {
     console.error("[tasks] delete failed:", err);
-    return NextResponse.json({ error: "Could not delete the task." }, { status: 500 });
+    const failure = toApiError(err, "Could not delete the task.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

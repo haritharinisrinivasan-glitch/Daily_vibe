@@ -20,10 +20,11 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
+import { announceAchievements } from "@/lib/celebrate";
 import { IJournal, IJournalImage } from "@/types";
 
 export default function JournalPage() {
-  const { success, error } = useToast();
+  const { success, error, toast } = useToast();
   const [entries, setEntries] = useState<IJournal[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
@@ -177,6 +178,7 @@ export default function JournalPage() {
         const created = await res.json();
         setEntries((prev) => [created.entry, ...prev]);
         success("Journal Saved! (+20 pts)", "Your thoughts are preserved in your private sanctuary.");
+        announceAchievements(created.unlockedAchievements, toast);
       }
       setIsModalOpen(false);
     } catch (err: any) {

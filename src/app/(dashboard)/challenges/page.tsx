@@ -17,7 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, announceAchievements } from "@/lib/celebrate";
 import { IChallenge, ChallengeCategory } from "@/types";
 
 const categoryIcons: Record<ChallengeCategory, any> = {
@@ -29,7 +29,7 @@ const categoryIcons: Record<ChallengeCategory, any> = {
 };
 
 export default function ChallengesPage() {
-  const { success, error } = useToast();
+  const { success, error, toast } = useToast();
   const [challenges, setChallenges] = useState<IChallenge[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -76,6 +76,8 @@ export default function ChallengesPage() {
         "Challenge Completed! 🎉",
         `Earned +${challenge.points} points! Total points: ${data.totalPoints}`
       );
+
+      announceAchievements(data.unlockedAchievements, toast);
     } catch (err: any) {
       error("Error", err.message || "Could not complete challenge.");
     }

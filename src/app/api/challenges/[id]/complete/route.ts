@@ -4,6 +4,8 @@ import { Challenge } from "@/models/Challenge";
 import { ChallengeCompletion } from "@/models/ChallengeCompletion";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
+import { unlockAchievements } from "@/lib/achievements";
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -48,10 +50,13 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       { new: true }
     );
 
+    const unlockedAchievements = await unlockAchievements(session.userId);
+
     return NextResponse.json({
       message: "Challenge completed",
       pointsEarned: challenge.points,
       totalPoints: user?.points || 0,
+      unlockedAchievements,
     });
   } catch (err: any) {
     // Concurrent double-clicks trip the unique index before the pre-check can
@@ -64,6 +69,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     }
 
     console.error("[challenges] complete failed:", err);
-    return NextResponse.json({ error: "Could not complete the challenge." }, { status: 500 });
+    const failure = toApiError(err, "Could not complete the challenge.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

@@ -3,6 +3,10 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Mood } from "@/models/Mood";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError, isDayString } from "@/lib/apiError";
+import { unlockAchievements } from "@/lib/achievements";
+
+const MOOD_CATEGORIES = ["happy", "calm", "excited", "tired", "stressed", "sad"];
 
 export async function GET(req: NextRequest) {
   try {
@@ -36,6 +40,23 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Date and mood category are required" }, { status: 400 });
     }
 
+    if (!isDayString(dateString)) {
+      return NextResponse.json({ error: "Date must be in YYYY-MM-DD format" }, { status: 400 });
+    }
+
+    if (!MOOD_CATEGORIES.includes(category)) {
+      return NextResponse.json(
+        { error: `Mood must be one of: ${MOOD_CATEGORIES.join(", ")}` },
+        { status: 400 }
+      );
+    }
+
+    // Absent means "neutral"; anything present must be a real 1-5 rating.
+    const moodIntensity = intensity === undefined || intensity === null ? 3 : Number(intensity);
+    if (!Number.isInteger(moodIntensity) || moodIntensity < 1 || moodIntensity > 5) {
+      return NextResponse.json({ error: "Intensity must be a whole number from 1 to 5" }, { status: 400 });
+    }
+
     await connectToDatabase();
 
     // Only award points the first time a mood is logged for that day. Re-editing
@@ -47,9 +68,9 @@ export async function POST(req: NextRequest) {
       {
         $set: {
           category,
-          intensity: intensity || 3,
-          note: note || "",
-          tags: tags || [],
+          intensity: moodIntensity,
+          note: typeof note === "string" ? note.slice(0, 1000) : "",
+          tags: Array.isArray(tags) ? tags.filter((t: any) => typeof t === "string").slice(0, 10) : [],
         },
       },
       { upsert: true, new: true, setDefaultsOnInsert: true }
@@ -59,13 +80,16 @@ export async function POST(req: NextRequest) {
       await User.findByIdAndUpdate(session.userId, { $inc: { points: 10 } });
     }
 
+    const unlockedAchievements = await unlockAchievements(session.userId);
+
     return NextResponse.json(
-      { message: "Mood recorded", mood, pointsAwarded: alreadyLogged ? 0 : 10 },
+      { message: "Mood recorded", mood, pointsAwarded: alreadyLogged ? 0 : 10, unlockedAchievements },
       { status: alreadyLogged ? 200 : 201 }
     );
   } catch (err: any) {
     console.error("[mood] save failed:", err);
-    return NextResponse.json({ error: "Could not save your mood." }, { status: 500 });
+    const failure = toApiError(err, "Could not save your mood.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }
 
@@ -87,6 +111,8 @@ export async function DELETE(req: NextRequest) {
     await Mood.findOneAndDelete({ _id: id, userId: session.userId });
     return NextResponse.json({ message: "Mood deleted" });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[mood] delete failed:", err);
+    const failure = toApiError(err, "Could not delete the mood entry.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

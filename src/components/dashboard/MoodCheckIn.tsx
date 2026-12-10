@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
-import { celebrate } from "@/lib/celebrate";
+import { celebrate, announceAchievements } from "@/lib/celebrate";
 import { MoodCategory, IMood } from "@/types";
 import { cn } from "@/lib/utils";
 
@@ -56,12 +56,14 @@ export function MoodCheckIn({ todayMood, onLogged }: MoodCheckInProps) {
 
       const wasNew = !selected;
       setSelected(category);
+      const json = await res.json().catch(() => null);
       if (wasNew) celebrate("small");
       toast({
         title: wasNew ? "Mood logged" : "Mood updated",
         description: wasNew ? "+10 points" : undefined,
         type: "success",
       });
+      announceAchievements(json?.unlockedAchievements, toast);
       onLogged?.();
     } catch (err: any) {
       toast({ title: err.message || "Could not save your mood", type: "error" });

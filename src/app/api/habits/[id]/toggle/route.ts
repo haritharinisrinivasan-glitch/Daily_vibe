@@ -5,8 +5,8 @@ import { HabitCompletion } from "@/models/HabitCompletion";
 import { HabitPointAward } from "@/models/HabitPointAward";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
-
-const DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+import { toApiError, isDayString } from "@/lib/apiError";
+import { unlockAchievements } from "@/lib/achievements";
 
 function utcDayString(date: Date) {
   return date.toISOString().split("T")[0];
@@ -52,13 +52,27 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     const { id } = params;
     const body = await req.json().catch(() => ({}));
 
-    // Default to today (UTC) and reject malformed dates so a client cannot
-    // inject arbitrary history that would distort streak maths.
+    // Default to today (UTC). A malformed date is rejected outright rather than
+    // silently swapped for today, and future dates are refused: otherwise a
+    // client can fabricate history that distorts streak maths.
     const requestedDate = body?.dateString;
-    const dateString =
-      typeof requestedDate === "string" && DAY_PATTERN.test(requestedDate)
-        ? requestedDate
-        : utcDayString(new Date());
+    const todayStr = utcDayString(new Date());
+
+    if (requestedDate !== undefined && !isDayString(requestedDate)) {
+      return NextResponse.json(
+        { error: "Date must be in YYYY-MM-DD format" },
+        { status: 400 }
+      );
+    }
+
+    const dateString: string = requestedDate || todayStr;
+
+    if (dateString > todayStr) {
+      return NextResponse.json(
+        { error: "You cannot tick a habit for a future date." },
+        { status: 400 }
+      );
+    }
 
     await connectToDatabase();
 
@@ -113,15 +127,19 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       $max: { streakCount: habit.bestStreak },
     });
 
+    const unlockedAchievements = await unlockAchievements(session.userId);
+
     return NextResponse.json({
       message: isCompleted ? "Habit completed" : "Habit uncompleted",
       isCompleted,
       streak,
       bestStreak: habit.bestStreak,
       pointsAwarded,
+      unlockedAchievements,
     });
   } catch (err: any) {
     console.error("[habits] toggle failed:", err);
-    return NextResponse.json({ error: "Could not update the habit." }, { status: 500 });
+    const failure = toApiError(err, "Could not update the habit.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

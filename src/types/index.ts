@@ -85,6 +85,14 @@ export interface IJournal {
   updatedAt: string;
 }
 
+export interface IUnlockedAchievement {
+  code: string;
+  title: string;
+  description: string;
+  icon: string;
+  points: number;
+}
+
 export interface IAchievement {
   _id: string;
   code: string;
