@@ -23,6 +23,7 @@ import { QuickActions } from "@/components/dashboard/QuickActions";
 import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
 import { MoodCheckIn } from "@/components/dashboard/MoodCheckIn";
 import { ConsistencyHeatmap } from "@/components/dashboard/ConsistencyHeatmap";
+import { GettingStarted } from "@/components/dashboard/GettingStarted";
 import { IDashboardData, ITask, IHabit } from "@/types";
 
 function greetingForHour(hour: number) {
@@ -76,6 +77,10 @@ export default function DashboardPage() {
   const habitsLeft = Math.max(0, totalHabits - completedHabits);
   const streakCount = data?.user?.streakCount || 0;
 
+  // A brand-new account has nothing to chart yet, so the zero-filled summary
+  // rows are noise. The checklist below replaces them until there's real data.
+  const isBlankSlate = totalTasks === 0 && totalHabits === 0 && !data?.todayMood;
+
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Greeting */}
@@ -119,6 +124,16 @@ export default function DashboardPage() {
         </div>
       )}
 
+      {/* First-run checklist — replaces the wall of zeros a new account sees */}
+      {data && data.user?.email !== "guest@dailyvibe.com" && (
+        <GettingStarted
+          hasTask={totalTasks > 0}
+          hasHabit={totalHabits > 0}
+          hasMood={Boolean(data?.todayMood)}
+          firstName={firstName}
+        />
+      )}
+
       {/* Top Welcome & Quote Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 flex flex-col gap-4">
@@ -141,8 +156,9 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* Metrics Row — hidden until there is something to measure */}
+      {!isBlankSlate && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Daily Tasks"
           value={`${completedTasks}/${totalTasks}`}
@@ -167,7 +183,8 @@ export default function DashboardPage() {
           subtitle="Reward milestones earned"
           icon={<Trophy className="w-5 h-5 text-amber-500" />}
         />
-      </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <QuickActions />
