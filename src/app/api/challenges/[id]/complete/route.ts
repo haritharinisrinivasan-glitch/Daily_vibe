@@ -54,6 +54,16 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       totalPoints: user?.points || 0,
     });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    // Concurrent double-clicks trip the unique index before the pre-check can
+    // see the first insert. Treat that as "already completed", not a 500.
+    if (err?.code === 11000) {
+      return NextResponse.json(
+        { error: "Challenge already completed today" },
+        { status: 409 }
+      );
+    }
+
+    console.error("[challenges] complete failed:", err);
+    return NextResponse.json({ error: "Could not complete the challenge." }, { status: 500 });
   }
 }

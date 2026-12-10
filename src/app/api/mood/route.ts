@@ -35,6 +35,10 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
 
+    // Only award points the first time a mood is logged for that day. Re-editing
+    // an existing entry must not keep adding points.
+    const alreadyLogged = await Mood.exists({ userId: session.userId, dateString });
+
     const mood = await Mood.findOneAndUpdate(
       { userId: session.userId, dateString },
       {
@@ -48,12 +52,17 @@ export async function POST(req: NextRequest) {
       { upsert: true, new: true, setDefaultsOnInsert: true }
     );
 
-    // Award points for daily reflection
-    await User.findByIdAndUpdate(session.userId, { $inc: { points: 10 } });
+    if (!alreadyLogged) {
+      await User.findByIdAndUpdate(session.userId, { $inc: { points: 10 } });
+    }
 
-    return NextResponse.json({ message: "Mood recorded", mood }, { status: 200 });
+    return NextResponse.json(
+      { message: "Mood recorded", mood, pointsAwarded: alreadyLogged ? 0 : 10 },
+      { status: alreadyLogged ? 200 : 201 }
+    );
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[mood] save failed:", err);
+    return NextResponse.json({ error: "Could not save your mood." }, { status: 500 });
   }
 }
 

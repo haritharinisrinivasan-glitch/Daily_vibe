@@ -14,9 +14,25 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     const body = await req.json();
 
     await connectToDatabase();
+
+    // Whitelist client-editable fields; userId and timestamps stay server-owned.
+    const updates: Record<string, any> = {};
+    if (typeof body.title === "string") updates.title = body.title.trim();
+    if (typeof body.content === "string") updates.content = body.content;
+    if (Array.isArray(body.tags)) updates.tags = body.tags.filter((t: any) => typeof t === "string");
+    if (Array.isArray(body.images)) {
+      updates.images = body.images
+        .filter((img: any) => img && typeof img.url === "string" && typeof img.publicId === "string")
+        .map((img: any) => ({ url: img.url, publicId: img.publicId }));
+    }
+
+    if (Object.keys(updates).length === 0) {
+      return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
+    }
+
     const updated = await Journal.findOneAndUpdate(
       { _id: id, userId: session.userId },
-      { $set: body },
+      { $set: updates },
       { new: true }
     );
 
@@ -26,7 +42,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
 
     return NextResponse.json({ message: "Journal entry updated", entry: updated });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[journal] update failed:", err);
+    return NextResponse.json({ error: "Could not update the entry." }, { status: 500 });
   }
 }
 

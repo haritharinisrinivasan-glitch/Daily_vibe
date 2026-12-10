@@ -8,6 +8,8 @@ export interface ITaskDocument extends Document {
   status: "pending" | "completed";
   dueDate?: Date;
   completedAt?: Date;
+  /** Set the first time the task is completed, so points can only ever be awarded once. */
+  pointsAwarded: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,6 +51,10 @@ const TaskSchema = new Schema<ITaskDocument>(
     },
     completedAt: {
       type: Date,
+    },
+    pointsAwarded: {
+      type: Boolean,
+      default: false,
     },
   },
   {
