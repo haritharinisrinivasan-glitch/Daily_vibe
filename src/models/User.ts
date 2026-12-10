@@ -41,6 +41,10 @@ const UserSchema = new Schema<IUserDocument>(
     passwordHash: {
       type: String,
       required: [true, "Password hash is required"],
+      // Never returned by a query unless explicitly asked for with
+      // .select("+passwordHash"). One forgotten projection would otherwise
+      // hand out the hash from any endpoint that returns a user document.
+      select: false,
     },
     /**
      * Strength of the password at signup time (never the password itself).

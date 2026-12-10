@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Journal } from "@/models/Journal";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
 
 export async function PUT(req: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -46,7 +47,8 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     return NextResponse.json({ message: "Journal entry updated", entry: updated });
   } catch (err: any) {
     console.error("[journal] update failed:", err);
-    return NextResponse.json({ error: "Could not update the entry." }, { status: 500 });
+    const failure = toApiError(err, "Could not update the entry.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }
 
@@ -67,6 +69,8 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
 
     return NextResponse.json({ message: "Journal entry deleted" });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[journal] delete failed:", err);
+    const failure = toApiError(err, "Could not delete the entry.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

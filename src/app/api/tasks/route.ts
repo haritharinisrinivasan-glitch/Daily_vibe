@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { Task } from "@/models/Task";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
 
 export async function GET(req: NextRequest) {
   try {
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ message: "Task created", task }, { status: 201 });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[tasks] create failed:", err);
+    const failure = toApiError(err, "Could not create the task.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

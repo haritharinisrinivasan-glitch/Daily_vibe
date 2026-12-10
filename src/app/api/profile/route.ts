@@ -24,14 +24,20 @@ export async function GET(req: NextRequest) {
     }
 
     await connectToDatabase();
-    const user = await User.findById(session.userId).select("-passwordHash");
+    let user;
+    try {
+      user = await User.findById(session.userId).lean();
+    } catch (err) {
+      user = null;
+    }
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     return NextResponse.json({ user });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[profile] load failed:", err);
+    return NextResponse.json({ error: "Could not load your profile." }, { status: 500 });
   }
 }
 

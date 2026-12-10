@@ -41,7 +41,8 @@ export async function POST(req: NextRequest) {
 
     await connectToDatabase();
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    // passwordHash is select:false on the model, so ask for it explicitly.
+    const user = await User.findOne({ email: email.toLowerCase() }).select("+passwordHash");
     if (!user) {
       return NextResponse.json(
         { error: "Invalid email or password" },

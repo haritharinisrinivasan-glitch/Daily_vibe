@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Habit } from "@/models/Habit";
 import { HabitCompletion } from "@/models/HabitCompletion";
 import { getSessionFromRequest } from "@/lib/auth";
+import { toApiError } from "@/lib/apiError";
 
 export async function GET(req: NextRequest) {
   try {
@@ -61,6 +62,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ message: "Habit created", habit }, { status: 201 });
   } catch (err: any) {
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    console.error("[habits] create failed:", err);
+    const failure = toApiError(err, "Could not create the habit.");
+    return NextResponse.json({ error: failure.message }, { status: failure.status });
   }
 }

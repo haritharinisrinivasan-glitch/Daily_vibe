@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     const { name, email, password, confirmPassword } = parsed.data;
 
-    // The client checks this too â€” re-check so the API can't be bypassed.
+    // The client checks this too — re-check so the API can't be bypassed.
     if (typeof confirmPassword === "string" && confirmPassword !== password) {
       return NextResponse.json(
         { error: "Passwords do not match" },
