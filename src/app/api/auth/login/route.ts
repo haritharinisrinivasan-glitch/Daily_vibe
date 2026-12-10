@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { comparePassword, signToken, COOKIE_NAME } from "@/lib/auth";
+import { rateLimit, clientKey, LOGIN_LIMIT } from "@/lib/rateLimit";
 import { z } from "zod";
 
 const LoginSchema = z.object({
@@ -11,6 +12,18 @@ const LoginSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const limit = rateLimit(
+      `login:${clientKey(req)}`,
+      LOGIN_LIMIT.limit,
+      LOGIN_LIMIT.windowMs
+    );
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many sign-in attempts. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json().catch(() => null);
     if (!body) {
       return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });

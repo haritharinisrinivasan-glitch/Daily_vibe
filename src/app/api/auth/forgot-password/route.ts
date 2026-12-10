@@ -4,6 +4,7 @@ import { z } from "zod";
 import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/models/User";
 import { isMailConfigured, sendPasswordResetEmail } from "@/lib/mail";
+import { rateLimit, clientKey, FORGOT_LIMIT } from "@/lib/rateLimit";
 
 /** How long an emailed reset link stays valid. */
 const RESET_TOKEN_TTL_MINUTES = 30;
@@ -24,6 +25,18 @@ const GENERIC_MESSAGE =
 
 export async function POST(req: NextRequest) {
   try {
+    const limit = rateLimit(
+      `forgot:${clientKey(req)}`,
+      FORGOT_LIMIT.limit,
+      FORGOT_LIMIT.windowMs
+    );
+    if (!limit.allowed) {
+      return NextResponse.json(
+        { error: "Too many reset requests. Please try again shortly." },
+        { status: 429, headers: { "Retry-After": String(limit.retryAfterSeconds) } }
+      );
+    }
+
     const body = await req.json().catch(() => ({}));
     const parsed = ForgotPasswordSchema.safeParse(body);
 
