@@ -111,6 +111,7 @@ export interface IUser {
     timezone: string;
     theme: "light" | "system";
     reminderNotifications: boolean;
+    weeklyDigest?: boolean;
   };
   createdAt: string;
 }

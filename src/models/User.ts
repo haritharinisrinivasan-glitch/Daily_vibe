@@ -16,6 +16,7 @@ export interface IUserDocument extends Document {
     timezone: string;
     theme: "light" | "system";
     reminderNotifications: boolean;
+    weeklyDigest: boolean;
   };
   createdAt: Date;
   updatedAt: Date;
@@ -93,6 +94,10 @@ const UserSchema = new Schema<IUserDocument>(
       reminderNotifications: {
         type: Boolean,
         default: true,
+      },
+      weeklyDigest: {
+        type: Boolean,
+        default: false,
       },
     },
   },
