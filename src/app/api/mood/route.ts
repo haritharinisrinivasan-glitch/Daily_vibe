@@ -3,7 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Mood } from "@/models/Mood";
 import { User } from "@/models/User";
 import { getSessionFromRequest } from "@/lib/auth";
-import { toApiError, isDayString } from "@/lib/apiError";
+import { toApiError, isDayString, utcToday } from "@/lib/apiError";
 import { unlockAchievements } from "@/lib/achievements";
 
 const MOOD_CATEGORIES = ["happy", "calm", "excited", "tired", "stressed", "sad"];
@@ -42,6 +42,15 @@ export async function POST(req: NextRequest) {
 
     if (!isDayString(dateString)) {
       return NextResponse.json({ error: "Date must be in YYYY-MM-DD format" }, { status: 400 });
+    }
+
+    // Future days can't be felt yet, and accepting them lets a client fabricate
+    // a streak (and the points that come with it) without doing anything.
+    if (dateString > utcToday()) {
+      return NextResponse.json(
+        { error: "You cannot log a mood for a future date." },
+        { status: 400 }
+      );
     }
 
     if (!MOOD_CATEGORIES.includes(category)) {
