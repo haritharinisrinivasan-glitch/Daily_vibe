@@ -33,7 +33,18 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json().catch(() => ({}));
-    const folder = typeof body.folder === "string" && body.folder ? body.folder : "journal";
+
+    // The folder is part of what gets signed, so a client could otherwise ask
+    // for a signature covering any path in the Cloudinary account.
+    const ALLOWED_FOLDERS = ["journal", "avatars"];
+    const requestedFolder = typeof body.folder === "string" ? body.folder.trim() : "";
+    if (requestedFolder && !ALLOWED_FOLDERS.includes(requestedFolder)) {
+      return NextResponse.json(
+        { error: `Folder must be one of: ${ALLOWED_FOLDERS.join(", ")}` },
+        { status: 400 }
+      );
+    }
+    const folder = requestedFolder || "journal";
 
     const timestamp = Math.round(Date.now() / 1000);
 
