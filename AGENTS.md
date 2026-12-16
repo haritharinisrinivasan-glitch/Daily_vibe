@@ -25,8 +25,10 @@ No test runner, no formatter, and no ESLint installed.
 - Shared helpers: `src/lib/auth.ts`, `src/lib/mongodb.ts`, `src/lib/utils.ts` (`cn`). UI kit in `src/components/ui`.
 
 ## Auth
-- Custom JWT in httpOnly cookie `dailyvibe_session` (30 days) — no NextAuth, no `middleware.ts`.
-- There is no global route protection: `(dashboard)/layout.tsx` renders for guests and `/api/analytics/dashboard` returns guest data without a session. Each handler must call `getSessionFromRequest(req)` itself.
+- Custom JWT in httpOnly cookie `dailyvibe_session` (30 days) — no NextAuth.
+- Page protection lives in `src/middleware.ts`: every `(dashboard)` URL redirects to `/login?next=...` without a valid session, `/login` and `/register` redirect signed-in users away, and stale/forged cookies are cleared. Middleware verifies the HS256 token with Web Crypto via `src/lib/sessionEdge.ts` (Edge-safe; `src/lib/auth.ts` uses `jsonwebtoken`, which is Node-only).
+- Middleware deliberately skips `/api`: each API handler must still call `getSessionFromRequest(req)` itself. `/api/analytics/dashboard` still returns guest data without a session.
+- `(dashboard)/layout.tsx` also redirects to `/login` if `/api/profile` returns 401/404 (covers a JWT for a deleted user) and calls `/api/auth/logout` first so `/login` does not bounce back.
 - Reuse `COOKIE_NAME`, `hashPassword`, `comparePassword`, `signToken` from `src/lib/auth.ts`; don't re-implement hashing or cookie setup.
 - Password changes go through `/api/auth/change-password` (verifies the current password and clears any outstanding reset token).
 - Account deletion is `DELETE /api/profile`; it wipes every owned collection and clears the session cookie. Add new user-owned models to that handler or they will be orphaned.

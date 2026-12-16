@@ -75,7 +75,13 @@ export default function LoginPage() {
   };
 
   const finish = useCallback(() => {
-    router.push("/dashboard");
+    // Middleware sends protected pages here as /login?next=/tasks
+    const requested = new URLSearchParams(window.location.search).get("next");
+    const target =
+      requested && requested.startsWith("/") && !requested.startsWith("//")
+        ? requested
+        : "/dashboard";
+    router.push(target);
     router.refresh();
   }, [router]);
 

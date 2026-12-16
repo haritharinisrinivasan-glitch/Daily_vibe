@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
 import { BottomNav } from "@/components/layout/BottomNav";
@@ -11,6 +12,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const [user, setUser] = useState<Partial<IUser> | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -19,6 +21,16 @@ export default function DashboardLayout({
     async function loadUser() {
       try {
         const res = await fetch("/api/profile");
+        // Middleware already gates these routes; this covers a cookie whose
+        // user was deleted elsewhere, and any edge case where it slipped
+        // through. Clear the cookie first, otherwise /login would bounce the
+        // still-signed JWT straight back to /dashboard.
+        if (res.status === 401 || res.status === 404) {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.replace("/login");
+          router.refresh();
+          return;
+        }
         if (res.ok) {
           const data = await res.json();
           setUser(data.user);
@@ -28,7 +40,7 @@ export default function DashboardLayout({
       }
     }
     loadUser();
-  }, []);
+  }, [router]);
 
   return (
     <div className="min-h-screen flex bg-cream-ivory text-content-dark relative overflow-x-hidden">

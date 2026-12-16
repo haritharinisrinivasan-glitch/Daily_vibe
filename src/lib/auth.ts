@@ -2,8 +2,7 @@ import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
 import { NextRequest } from "next/server";
-
-const COOKIE_NAME = "dailyvibe_session";
+import { COOKIE_NAME } from "@/lib/sessionEdge";
 
 /** Only ever used on a developer machine when .env.local is missing. */
 const DEV_FALLBACK_SECRET = "daily_vibe_dev_only_secret_never_deployed";

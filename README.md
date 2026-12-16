@@ -150,7 +150,7 @@ src/
 ### Architecture notes
 
 - **Every page is a client component** that fetches `/api/*` in effects. Only `src/app/layout.tsx` and the route handlers are server code.
-- **Auth is enforced per-handler**, not globally. There is no `middleware.ts`; each API route calls `getSessionFromRequest(req)` itself.
+- **Pages are gated by `src/middleware.ts`**: dashboard URLs require a valid session cookie and redirect to `/login` otherwise (the installed PWA opens on `/login` until you sign in). **API auth is still enforced per-handler** — middleware skips `/api`, so each route calls `getSessionFromRequest(req)` itself.
 - **Day buckets are UTC** `YYYY-MM-DD` strings stored as `dateString`, so streaks and daily toggles are timezone-stable.
 - **Points are awarded with `$inc`** in the route handlers (task +10, habit +15, journal +20, mood +10, challenge = its own value).
 - **Models use the `mongoose.models.X || mongoose.model(...)` cache** to survive dev hot-reload.
